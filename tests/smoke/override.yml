@@ -1,0 +1,17 @@
+services:
+  bot:
+    env_file: !reset []
+    environment:
+      TELEGRAM_BOT_TOKEN: "1:fake"
+      TELEGRAM_PROXY_URL: socks5://egress-fake:1080
+      ALLOWED_USER_IDS: "42"
+      BITRIX_WEBHOOK_URL: https://portal.invalid/rest/1/webhook-secret/
+      YC_API_KEY: fake
+      YC_FOLDER_ID: folder
+      MOVES_ENABLED: "true"
+      NODE_EXTRA_CA_CERTS: /certs/cert.pem
+    volumes:
+      - ${SMOKE_CERTS}:/certs:ro
+networks:
+  rb-net:
+    name: deal-stage-bot-smoke

@@ -1,0 +1,83 @@
+[
+  {
+    "name": "new status in a table",
+    "text": "Таблица из файла:\nФИО | Статус\nПетренко Олег Игоревич | вышел на линию\nСидорчук Анна Львовна | Резерв",
+    "expected": [
+      { "fio": "Петренко Олег Игоревич", "event": "unknown", "phones": [], "offices": [], "shifts": null, "rule": 1 },
+      { "fio": "Сидорчук Анна Львовна", "event": "list_reserve", "phones": [], "offices": [], "shifts": null }
+    ]
+  },
+  {
+    "name": "a rule against the built-in table",
+    "text": "ОС 01.02\n\nЗорин Глеб Ильич +79990000001\nСпортмастер 30 смен выезд\nТверь",
+    "expected": [
+      { "fio": "Зорин Глеб Ильич", "event": "departure", "phones": ["+79990000001"], "offices": [], "shifts": null, "rule": 2 }
+    ]
+  },
+  {
+    "name": "the rule must not touch other people of the same message",
+    "text": "ОС 01.02\n\nЗорин Глеб Ильич +79990000001\nСпортмастер 30 смен выезд\nТверь\n\nБелов Иван Юрьевич +79990000002\nОзон Хоругвино 33 смены выезд\nПенза\n\nЛужин Пётр Ильич +79990000003\nКюне 33 смены\nПенза",
+    "expected": [
+      { "fio": "Зорин Глеб Ильич", "event": "departure", "phones": ["+79990000001"], "offices": [], "shifts": null, "rule": 2 },
+      { "fio": "Белов Иван Юрьевич", "event": "departure", "phones": ["+79990000002"], "offices": [], "shifts": null },
+      { "fio": "Лужин Пётр Ильич", "event": "unknown", "phones": ["+79990000003"], "offices": [], "shifts": null }
+    ]
+  },
+  {
+    "name": "two rules could fit: the more exact one",
+    "text": "ОС 02.02\n\nКрылов Семён Андреевич +79990000004\nСпортмастер Санкт-Петербург 30 смен выезд\n\nОрлов Марк Денисович +79990000005\nСпортмастер 30 смен выезд\nМосква",
+    "expected": [
+      { "fio": "Крылов Семён Андреевич", "event": "departure", "phones": ["+79990000004"], "offices": [], "shifts": null, "rule": 4 },
+      { "fio": "Орлов Марк Денисович", "event": "departure", "phones": ["+79990000005"], "offices": [], "shifts": null, "rule": 2 }
+    ]
+  },
+  {
+    "name": "an office in the message wins over the office of the rule",
+    "text": "Зорин Глеб выезд Спортмастер автобус",
+    "expected": [
+      { "fio": "Зорин Глеб", "event": "departure", "phones": [], "offices": ["АВТОБУС"], "shifts": null, "rule": 2 }
+    ]
+  },
+  {
+    "name": "empty status with a reserve reason",
+    "text": "Таблица из файла:\nОтчет о работе операторов подбора\nФИО | Статус | Причина резерва | Объект\nПетренко Олег Игоревич | (пусто) | не отвечает на звонки | Чехов\nСидорчук Анна Львовна | (пусто) | (пусто) | Чехов\nБелов Иван Юрьевич | Направлен на работу | (пусто) | Чехов",
+    "expected": [
+      { "fio": "Петренко Олег Игоревич", "event": "unknown", "phones": [], "offices": [], "shifts": null, "rule": 3 },
+      { "fio": "Сидорчук Анна Львовна", "event": "unknown", "phones": [], "offices": [], "shifts": null },
+      { "fio": "Белов Иван Юрьевич", "event": "list_sent", "phones": [], "offices": [], "shifts": null }
+    ]
+  },
+  {
+    "name": "a hint about a column",
+    "text": "Таблица из файла:\nФИО | Статус | Итог\nЗорин Глеб Ильич | Обработана | Резерв\nКрылов Семён Андреевич | Обработана | Направлен на работу\nОрлов Марк Денисович | Обработана | вышел на линию",
+    "expected": [
+      { "fio": "Зорин Глеб Ильич", "event": "list_reserve", "phones": [], "offices": [], "shifts": null },
+      { "fio": "Крылов Семён Андреевич", "event": "list_sent", "phones": [], "offices": [], "shifts": null },
+      { "fio": "Орлов Марк Денисович", "event": "unknown", "phones": [], "offices": [], "shifts": null, "rule": 1 }
+    ]
+  },
+  {
+    "name": "a rule that always asks",
+    "text": "Лужин Пётр Ильич мск2 оформлен\n\nБелов Иван Юрьевич мск2 оформлен, но думает до завтра",
+    "expected": [
+      { "fio": "Лужин Пётр Ильич", "event": "set_registered", "phones": [], "offices": ["2_МСК"], "shifts": null },
+      { "fio": "Белов Иван Юрьевич", "event": "set_registered", "phones": [], "offices": ["2_МСК"], "shifts": null, "rule": 5 }
+    ]
+  },
+  {
+    "name": "a rule that does nothing",
+    "text": "Таблица из файла:\nФИО | Статус\nСидорчук Анна Львовна | дубль\nПетренко Олег Игоревич | Стажировка",
+    "expected": [
+      { "fio": "Сидорчук Анна Львовна", "event": "unknown", "phones": [], "offices": [], "shifts": null, "rule": 6 },
+      { "fio": "Петренко Олег Игоревич", "event": "list_sent", "phones": [], "offices": [], "shifts": null }
+    ]
+  },
+  {
+    "name": "no rule fits: everything as before",
+    "text": "3 февраля 2026 г. Белов Иван Юрьевич -ФМЧ\n4.2 Покинул вахту -Не понравилось проживание\nвахта30 отработано4.\n\nЗорин Глеб мск2 или автобус не работает",
+    "expected": [
+      { "fio": "Белов Иван Юрьевич", "event": "left", "phones": [], "offices": [], "shifts": 4 },
+      { "fio": "Зорин Глеб", "event": "set_not_working", "phones": [], "offices": ["2_МСК", "АВТОБУС"], "shifts": null }
+    ]
+  }
+]

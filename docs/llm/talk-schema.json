@@ -1,0 +1,9 @@
+{"type":"object","additionalProperties":false,"required":["kind","reply","changes","phrase","text"],"properties":{
+"kind":{"type":"string","enum":["work","answer","change","rule","wording","ask","cannot"]},
+"reply":{"type":"string"},
+"changes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["person","stage","name"],"properties":{
+"person":{"type":"integer"},
+"stage":{"type":"string","enum":["registered","not_registered","working","not_working","leave_out","same"]},
+"name":{"type":"string"}}}},
+"phrase":{"type":"string"},
+"text":{"type":"string"}}}

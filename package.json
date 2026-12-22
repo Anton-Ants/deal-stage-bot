@@ -1,0 +1,31 @@
+{
+  "name": "deal-stage-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.10.1",
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc",
+    "lint": "biome check .",
+    "test": "node --test \"tests/*.test.ts\"",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test",
+    "eval": "node --env-file-if-exists=private/bot.env src/eval.ts",
+    "eval-talk": "node --env-file-if-exists=private/bot.env src/eval-talk.ts",
+    "import-people": "node src/import-people.ts",
+    "smoke": "sh tests/smoke/run.sh"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "read-excel-file": "^9.3.29",
+    "undici": "^8.14.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.0.2"
+  }
+}

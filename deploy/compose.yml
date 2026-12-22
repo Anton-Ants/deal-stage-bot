@@ -1,0 +1,32 @@
+name: deal-stage-bot
+
+services:
+  bot:
+    image: deal-stage-bot:latest
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    env_file: bot.env
+    environment:
+      DB_PATH: /data/bot.sqlite
+    read_only: true
+    tmpfs: /tmp
+    volumes:
+      - data:/data
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    memswap_limit: 256m
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+    networks:
+      - default # Bitrix24 and Yandex, directly
+      - rb-net # the SOCKS5 tunnel to Telegram
+
+networks:
+  rb-net:
+    external: true
+
+volumes:
+  data:

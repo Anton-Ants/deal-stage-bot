@@ -1,0 +1,51 @@
+# Every push to main: checks, then the new version goes to the server by itself.
+# A red check stops everything: nothing is sent to the server.
+# The secrets live in the environment «production», which only main may use.
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      - run: pnpm smoke
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build --platform linux/amd64 -t "deal-stage-bot:${GITHUB_SHA}" .
+      - name: Send it to the server
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The key can only run the deploy script of the server: it gets the version and the image, nothing else.
+          docker save "deal-stage-bot:${GITHUB_SHA}" | gzip |
+            ssh -i ~/.ssh/deploy -p "${DEPLOY_PORT:-22}" -o BatchMode=yes -o ServerAliveInterval=30 \
+              "${DEPLOY_USER}@${DEPLOY_HOST}" "${GITHUB_SHA}"

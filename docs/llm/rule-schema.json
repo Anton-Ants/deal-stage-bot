@@ -1,0 +1,6 @@
+{"type":"object","additionalProperties":false,"required":["kind","when","action","offices","reason"],"properties":{
+"kind":{"type":"string","enum":["rule","hint","cannot","unclear"]},
+"when":{"type":"string"},
+"action":{"type":"string","enum":["registered","not_registered","working","not_working","nothing","ask","none"]},
+"offices":{"type":"array","items":{"type":"string","enum":["АВТОБУС","2_МСК","3_МСК","2_СПБ","1_"]}},
+"reason":{"type":"string"}}}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.env
+!*.env.example
+private/
+data/
+*.sqlite*
+*.xlsx
+*.xls
+.DS_Store

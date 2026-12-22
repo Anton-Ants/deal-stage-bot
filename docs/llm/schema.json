@@ -1,0 +1,7 @@
+{"type":"object","additionalProperties":false,"required":["records"],"properties":{"records":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["fio","phones","event","offices","shifts","evidence"],"properties":{
+"fio":{"type":"string"},
+"phones":{"type":"array","items":{"type":"string"}},
+"event":{"type":"string","enum":["departure","no_show","refused","transfer","sp_assigned","left","adaptation","list_sent","list_reserve","set_registered","set_not_registered","set_working","set_not_working","unknown"]},
+"offices":{"type":"array","items":{"type":"string","enum":["АВТОБУС","2_МСК","3_МСК","2_СПБ","1_"]}},
+"shifts":{"type":["integer","null"]},
+"evidence":{"type":"string"}}}}}}
