@@ -89,6 +89,17 @@ ssh hh 'cd ~/deal-stage-bot && docker compose up -d'
 ssh hh 'cd ~/deal-stage-bot && docker tag deal-stage-bot:previous deal-stage-bot:latest && docker compose up -d --force-recreate'
 ```
 
+## Выкатить руками (с Мака)
+
+Тот же путь, что у GitHub, тем же ключом `~/.ssh/dsb_deploy`. Нужен запущенный Docker Desktop.
+```sh
+cd ~/work/deal-stage-bot && git pull && pnpm install && pnpm verify
+SHA=$(git rev-parse HEAD)
+docker build --platform linux/amd64 -t deal-stage-bot:$SHA .
+docker save deal-stage-bot:$SHA | gzip | ssh -i ~/.ssh/dsb_deploy -o IdentitiesOnly=yes "deploy@$(ssh -G hh | awk '/^hostname /{print $2}')" "$SHA"
+```
+В конце должно быть `started <коммит>`. Если бот не стартовал за 40 секунд, скрипт сам вернул прошлую версию.
+
 ## Включить или выключить перевод сделок
 
 Пока в `bot.env` стоит `MOVES_ENABLED=false`, бот только показывает план: кнопки «Перевести» и команды `/mode` нет, в Битрикс24 он ничего не пишет.
